@@ -4,7 +4,7 @@ import "./App.css";
 const candidates = [
   {
     id: 1,
-    name: "Aarav Sharma",
+    name: "Akansha Sharma",
     education: "B.Tech Computer Science",
     experience: 1,
     skills: ["React", "JavaScript", "HTML", "CSS", "AWS"],
@@ -18,7 +18,7 @@ const candidates = [
   },
   {
     id: 3,
-    name: "Kabir Verma",
+    name: "Abhishek Verma",
     education: "BCA",
     experience: 1,
     skills: ["React", "JavaScript", "Python", "HTML", "CSS", "Git"],
@@ -32,11 +32,46 @@ const candidates = [
   },
   {
     id: 5,
-    name: "Rohan Mishra",
+    name: "Akshay Mishra",
     education: "B.Tech Computer Science",
     experience: 0,
     skills: ["HTML", "CSS", "JavaScript", "Git"],
   },
+  {
+  id: 6,
+  name: "Priya Sharma",
+  education: "B.Tech Information Technology",
+  experience: 2,
+  skills: ["React", "JavaScript", "AWS", "Git"],
+},
+{
+  id: 7,
+  name: "Suhani Singh",
+  education: "B.Tech Computer Science",
+  experience: 1,
+  skills: ["Python", "SQL", "Docker", "Git"],
+},
+{
+  id: 8,
+  name: "Sneha Gupta",
+  education: "MCA",
+  experience: 2,
+  skills: ["HTML", "CSS", "JavaScript", "React"],
+},
+{
+  id: 9,
+  name: "Aditya Singh",
+  education: "B.Tech Computer Science",
+  experience: 3,
+  skills: ["Azure", "Python", "SQL", "Docker"],
+},
+{
+  id: 10,
+  name: "Neha Srivastava",
+  education: "BCA",
+  experience: 1,
+  skills: ["AWS", "Python", "Git", "SQL"],
+},
 ];
 
 const initialWeights = {
@@ -72,15 +107,24 @@ function App() {
   const [weights, setWeights] = useState(initialWeights);
   const [selectedId, setSelectedId] = useState(1);
   const [searchTerm, setSearchTerm] = useState("");
+  const [selectedSkill, setSelectedSkill] = useState("All");
 
  const rankedCandidates = candidates
   .map((candidate) => ({
     ...candidate,
     score: calculateScore(candidate, weights),
   }))
-  .filter((candidate) =>
-    candidate.name.toLowerCase().includes(searchTerm.toLowerCase())
-  )
+  .filter((candidate) => {
+    const matchesName = candidate.name
+      .toLowerCase()
+      .includes(searchTerm.toLowerCase());
+
+    const matchesSkill =
+      selectedSkill === "All" ||
+      candidate.skills.includes(selectedSkill);
+
+    return matchesName && matchesSkill;
+  })
   .sort((a, b) => b.score - a.score);
 
   const selectedCandidate =
@@ -195,6 +239,19 @@ function App() {
   onChange={(event) => setSearchTerm(event.target.value)}
   className="search-input"
 />
+<select
+  value={selectedSkill}
+  onChange={(event) => setSelectedSkill(event.target.value)}
+  className="search-input"
+>
+  <option value="All">All Skills</option>
+
+  {Object.keys(weights).map((skill) => (
+    <option key={skill} value={skill}>
+      {skill}
+    </option>
+  ))}
+</select>
 
           <div className="table-wrapper">
             <table>
