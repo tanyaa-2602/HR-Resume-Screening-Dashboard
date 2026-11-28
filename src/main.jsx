@@ -3,6 +3,7 @@ import { createRoot } from 'react-dom/client';
 import { Activity, ArrowDownUp, ArrowRight, Bell, BriefcaseBusiness, Check, ChevronDown, CircleHelp, Download, FileText, Filter, LayoutDashboard, MoreHorizontal, Plus, Search, Settings2, SlidersHorizontal, Sparkles, Users, X } from 'lucide-react';
 import candidates from './data/candidates.json';
 import './styles.css';
+import Analytics from './components/analytics.jsx';
 
 const criteria = [
   { key: 'SQL', type: 'Skill', weight: 25 }, { key: 'Python', type: 'Skill', weight: 20 },
@@ -20,6 +21,24 @@ function scoreOne(candidate, weights) {
 }
 function App() {
   const [weights, setWeights] = useState(Object.fromEntries(criteria.map(c => [c.key, c.weight])));
+  const [showAnalytics, setShowAnalytics] = useState(false);
+  const [showOverview, setShowOverview] = useState(false);
+  const [showJobs, setShowJobs] = useState(false);
+  const [showSettings, setShowSettings] = useState(false);
+  const [showHelp, setShowHelp] = useState(false);
+  const [jobs, setJobs] = useState([
+  {
+    title: 'Senior Data Analyst',
+    department: 'Data & Analytics',
+    skills: 'SQL, Python, Tableau, Statistics'
+  },
+  {
+    title: 'Cloud Engineer',
+    department: 'Engineering',
+    skills: 'AWS, Azure, Docker, Linux'
+  }
+]);
+  
   const [selectedId, setSelectedId] = useState(candidates[0].id);
   const [query, setQuery] = useState('');
   const [filter, setFilter] = useState('All candidates');
@@ -43,13 +62,75 @@ function App() {
       <div className="workspace-label">WORKSPACE <ChevronDown size={13}/></div>
       <div className="workspace-card"><div className="workspace-icon">N</div><div><b>Northstar Labs</b><small>Recruiting team</small></div><MoreHorizontal size={17} className="muted"/></div>
       <div className="nav-label">WORKSPACE</div>
-      <nav><button className="nav-item"><LayoutDashboard size={17}/> Overview</button><button className="nav-item active"><Users size={17}/> Candidates <span className="nav-count">{candidates.length}</span></button><button className="nav-item"><BriefcaseBusiness size={17}/> Job openings <span className="tiny-dot"/></button><button className="nav-item"><Activity size={17}/> Analytics</button></nav>
-      <div className="nav-label tools-label">TOOLS</div><nav><button className="nav-item"><Settings2 size={17}/> Settings</button><button className="nav-item"><CircleHelp size={17}/> Help center</button></nav>
+      <nav><button
+className={`nav-item ${!showAnalytics && !showOverview && !showJobs && !showSettings ? 'active' : ''}`}
+ onClick={() => {
+  setShowOverview(false);
+  setShowAnalytics(false);
+  setShowJobs(false);
+  setShowSettings(false);
+}}
+>
+  <Users size={17}/> Candidates
+  <span className="nav-count">{candidates.length}</span>
+</button><button
+  className={`nav-item ${showOverview ? 'active' : ''}`}
+ onClick={() => {
+  setShowOverview(true);
+  setShowAnalytics(false);
+  setShowJobs(false);
+  setShowSettings(false);
+}}
+>
+  <LayoutDashboard size={17}/> Overview
+</button><button
+  className={`nav-item ${showJobs ? 'active' : ''}`}
+  onClick={() => {
+    setShowJobs(true);
+    setShowOverview(false);
+    setShowAnalytics(false);
+    setShowSettings(false);
+  }}
+>
+  <BriefcaseBusiness size={17}/> Job Openings
+</button><button
+  className={`nav-item ${showAnalytics ? 'active' : ''}`}
+ onClick={() => {
+  setShowOverview(false);
+  setShowAnalytics(true);
+  setShowJobs(false);
+  setShowSettings(false);
+}}
+>
+  <Activity size={17}/> Analytics
+</button></nav>
+      <div className="nav-label tools-label">TOOLS</div><nav><button
+  className={`nav-item ${showHelp ? 'active' : ''}`}
+  onClick={() => {
+    setShowHelp(true);
+    setShowSettings(false);
+    setShowJobs(false);
+    setShowOverview(false);
+    setShowAnalytics(false);
+  }}
+>
+  <CircleHelp size={17}/> Help center
+</button><button
+  className={`nav-item ${showSettings ? 'active' : ''}`}
+  onClick={() => {
+    setShowSettings(true);
+    setShowJobs(false);
+    setShowOverview(false);
+    setShowAnalytics(false);
+  }}
+>
+  <Settings2 size={17}/> Settings
+</button></nav>
       <div className="sidebar-bottom"><div className="upgrade"><div className="upgrade-icon"><Sparkles size={16}/></div><b>Make better hires, faster.</b><p>Explore more tools for your hiring workflow.</p><button onClick={()=>notify('You’re all set — this demo runs locally.')}>Explore tools <ArrowRight size={14}/></button></div><div className="profile"><div className="avatar user-avatar">VY</div><div><b>Vishal Yadav</b><small>Recruiter</small></div><MoreHorizontal size={17} className="muted"/></div></div>
     </aside>
     <main className="main-content">
       <header className="topbar"><div className="breadcrumb">Hiring <span>/</span> <b>Candidates</b></div><div className="top-actions"><span className="saved-indicator"><i/> All changes saved</span><button className="icon-button" aria-label="Notifications" onClick={()=>notify('You’re all caught up.')}><Bell size={18}/><i/></button><div className="avatar user-avatar top-avatar">VY</div></div></header>
-      <div className="page-wrap">
+   {!showAnalytics && !showOverview && !showJobs && !showSettings && !showHelp && <div className="page-wrap">
         <div className="page-heading"><div><div className="eyebrow">HIRING PIPELINE <span>·</span> OCTOBER 2026</div><h1>Candidate screening</h1><p>Find your next great hire with transparent, explainable scoring.</p></div><button className="button button-primary" onClick={()=>notify('This demo uses a bundled sample dataset.')}><Plus size={16}/> Add candidate</button></div>
         <div className="role-banner"><div className="role-icon"><BriefcaseBusiness size={17}/></div><div className="role-meta"><small>SCREENING FOR</small><b>{roleLabel}</b></div><span className="banner-divider"/><div className="role-stat"><small>Applicants</small><b>{candidates.length} candidates</b></div><div className="role-stat"><small>Applicants in review</small><b>Today <span className="green-dot"/></b></div><button className="button button-quiet" onClick={()=>notify('Role details are part of the local demo.')}><FileText size={15}/> View job <ArrowRight size={14}/></button></div>
         <section className="metric-grid"><Metric label="Total candidates" value={candidates.length} note="Across all applications" icon={<Users size={17}/>} tint="purple"/><Metric label="Average match score" value={`${avg}%`} note="Across all candidates" icon={<Activity size={17}/>} tint="green"/><Metric label="Strong matches" value={scored.filter(c=>c.score>=70).length} note="Score of 70% or higher" icon={<Sparkles size={17}/>} tint="orange"/><Metric label="Criteria selected" value={criteria.length} note="Skills & keywords" icon={<Filter size={17}/>} tint="blue"/></section>
@@ -73,7 +154,160 @@ function App() {
           </aside>
         </div>
         <footer className="page-footer"><span><Sparkles size={13}/> Transparent scoring, better hiring.</span><span>Demo dataset · No candidate data leaves this device</span></footer>
+            </div>}
+            {showOverview && (
+  <div className="page-wrap">
+    <div className="page-heading">
+      <div>
+        <div className="eyebrow">HIRING PIPELINE</div>
+        <h1>Overview</h1>
+        <p>Get a quick summary of your recruitment pipeline.</p>
       </div>
+    </div>
+
+    <section className="metric-grid">
+      <div className="panel">
+        <h3>Total Candidates</h3>
+        <h1>{candidates.length}</h1>
+      </div>
+
+      <div className="panel">
+        <h3>Average Match Score</h3>
+        <h1>
+          {Math.round(
+            scored.reduce((total, c) => total + c.score, 0) /
+            (scored.length || 1)
+          )}%
+        </h1>
+      </div>
+
+      <div className="panel">
+        <h3>Strong Matches</h3>
+        <h1>{scored.filter(c => c.score >= 70).length}</h1>
+      </div>
+
+      <div className="panel">
+        <h3>Screening Criteria</h3>
+        <h1>{criteria.length}</h1>
+      </div>
+    </section>
+
+    <section className="panel" style={{ marginTop: '24px', padding: '20px' }}>
+      <h2>Top 5 Candidates</h2>
+
+      <table>
+        <thead>
+          <tr>
+            <th>Rank</th>
+            <th>Candidate</th>
+            <th>Experience</th>
+            <th>Match Score</th>
+          </tr>
+        </thead>
+
+        <tbody>
+          {scored.slice(0, 5).map((candidate, index) => (
+            <tr key={candidate.id}>
+              <td>{index + 1}</td>
+              <td>{candidate.name}</td>
+              <td>{candidate.experience} years</td>
+              <td>{candidate.score}%</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+    </section>
+  </div>
+)}
+{showJobs && (
+  <div className="page-wrap">
+    <div className="page-heading">
+      <div>
+        <div className="eyebrow">HIRING PIPELINE</div>
+        <h1>Job Openings</h1>
+        <p>Manage the roles you are currently hiring for.</p>
+      </div>
+    </div>
+
+    <section className="panel" style={{ padding: '20px', marginBottom: '20px' }}>
+      <h2>Senior Data Analyst</h2>
+      <p>Department: Data & Analytics</p>
+      <p>Required skills: SQL, Python, Tableau, Statistics</p>
+      <span className="score-pill score-high">Open</span>
+    </section>
+
+    <section className="panel" style={{ padding: '20px' }}>
+      <h2>Cloud Engineer</h2>
+      <p>Department: Engineering</p>
+      <p>Required skills: AWS, Azure, Docker, Linux</p>
+      <span className="score-pill score-high">Open</span>
+    </section>
+  </div>
+)}
+{showSettings && (
+  <div className="page-wrap">
+    <div className="page-heading">
+      <div>
+        <div className="eyebrow">WORKSPACE</div>
+        <h1>Settings</h1>
+        <p>Manage your account and workspace preferences.</p>
+      </div>
+    </div>
+
+    <section className="panel" style={{ padding: '24px', marginBottom: '20px' }}>
+      <h2>Profile Information</h2>
+      <p>Name: Vishal Yadav</p>
+      <p>Role: Recruiter</p>
+    </section>
+
+    <section className="panel" style={{ padding: '24px', marginBottom: '20px' }}>
+      <h2>Company Information</h2>
+      <p>Company: Northstar Labs</p>
+      <p>Workspace: Recruiting Team</p>
+    </section>
+
+    <section className="panel" style={{ padding: '24px' }}>
+      <h2>Notification Settings</h2>
+      <label>
+        <input type="checkbox" defaultChecked />
+        Enable notifications
+      </label>
+    </section>
+  </div>
+)}
+{showHelp && (
+  <div className="page-wrap">
+    <div className="page-heading">
+      <div>
+        <div className="eyebrow">SUPPORT</div>
+        <h1>Help Centre</h1>
+        <p>Find answers and get help with your hiring workflow.</p>
+      </div>
+    </div>
+
+    <section className="panel" style={{ padding: '24px', marginBottom: '20px' }}>
+      <h2>Getting Started</h2>
+      <p>Use the Candidates page to view and screen applicants.</p>
+      <p>Adjust scoring criteria to calculate candidate match scores.</p>
+    </section>
+
+    <section className="panel" style={{ padding: '24px', marginBottom: '20px' }}>
+      <h2>Frequently Asked Questions</h2>
+      <h3>How is the match score calculated?</h3>
+      <p>Match scores are calculated using selected skills, keywords and their assigned weights.</p>
+      <h3>How can I find top candidates?</h3>
+      <p>Check candidate rankings or visit the Overview page.</p>
+      <h3>Can I download candidate results?</h3>
+      <p>Yes. Use the Export button on the Candidates page to download a CSV file.</p>
+    </section>
+
+    <section className="panel" style={{ padding: '24px' }}>
+      <h2>Need More Help?</h2>
+      <p>Contact your recruiting team for additional assistance.</p>
+    </section>
+  </div>
+)}
+      {showAnalytics && <Analytics records={scored} />}
     </main>
     {toast&&<div className="toast"><Check size={16}/>{toast}</div>}
   </div>;
