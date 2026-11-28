@@ -1,3 +1,4 @@
+
 import React, { useMemo, useState } from "react";
 import { Bar, Doughnut, Radar } from "react-chartjs-2";
 
@@ -30,7 +31,7 @@ export default function Analytics({ records = [] }) {
   const [selectedId, setSelectedId] = useState(null);
 
   const selected =
-    records.find((c) => c.id === selectedId) || records[0];
+    records.find((c) => String(c.id) === String(selectedId)) || records[0];
 
   const averageScore = records.length
     ? Math.round(
@@ -38,7 +39,6 @@ export default function Analytics({ records = [] }) {
       )
     : 0;
 
-  // Score distribution
   const distribution = [
     { label: "Excellent (85-100)", min: 85, max: 100 },
     { label: "Good (70-84)", min: 70, max: 84 },
@@ -53,7 +53,6 @@ export default function Analytics({ records = [] }) {
       ).length
   );
 
-  // Candidate ranking
   const rankingData = {
     labels: records.map((c) => c.name),
     datasets: [
@@ -66,7 +65,6 @@ export default function Analytics({ records = [] }) {
     ],
   };
 
-  // Average skill match
   const skillStats = useMemo(() => {
     const stats = {};
 
@@ -99,7 +97,6 @@ export default function Analytics({ records = [] }) {
     ],
   };
 
-  // Candidate skill profile
   const radarData = {
     labels: selected?.breakdown?.map((item) => item.key) || [],
     datasets: [
@@ -127,19 +124,28 @@ export default function Analytics({ records = [] }) {
         beginAtZero: true,
         max: 100,
       },
+      x: {
+        ticks: {
+          autoSkip: true,
+          maxRotation: 45,
+          minRotation: 0,
+        },
+      },
     },
   };
 
   const cardStyle = {
     background: "#ffffff",
-    padding: "22px",
+    padding: "clamp(14px, 3vw, 22px)",
     borderRadius: "12px",
     boxShadow: "0 3px 15px rgba(0,0,0,0.06)",
     minWidth: 0,
+    width: "100%",
+    overflow: "hidden",
   };
 
   const titleStyle = {
-    fontSize: "17px",
+    fontSize: "clamp(14px, 2vw, 17px)",
     fontWeight: "600",
     marginBottom: "18px",
     color: "#25263a",
@@ -150,19 +156,29 @@ export default function Analytics({ records = [] }) {
   }
 
   return (
-    <section style={{ padding: "20px" }}>
-      <h2 style={{ marginBottom: "8px" }}>Candidate Analytics</h2>
+    <section
+      style={{
+        padding: "clamp(12px, 2vw, 20px)",
+        width: "100%",
+        minWidth: 0,
+      }}
+    >
+      <h2 style={{ marginBottom: "8px", fontSize: "clamp(19px, 3vw, 24px)" }}>
+        Candidate Analytics
+      </h2>
 
-      <p style={{ color: "#777", marginBottom: "22px" }}>
+      <p style={{ color: "#777", marginBottom: "22px", fontSize: "13px" }}>
         Analytics generated from actual candidate screening scores.
       </p>
 
+      {/* Summary Cards */}
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fit,minmax(220px,1fr))",
-          gap: "18px",
-          marginBottom: "22px",
+          gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 180px), 1fr))",
+          gap: "14px",
+          marginBottom: "20px",
+          minWidth: 0,
         }}
       >
         <div style={cardStyle}>
@@ -181,23 +197,25 @@ export default function Analytics({ records = [] }) {
         </div>
       </div>
 
+      {/* Charts */}
       <div
         style={{
           display: "grid",
-          gridTemplateColumns: "repeat(auto-fit,minmax(300px,1fr))",
-          gap: "20px",
+          gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))",
+          gap: "16px",
+          minWidth: 0,
         }}
       >
         <div style={cardStyle}>
           <h3 style={titleStyle}>Candidate Match Ranking</h3>
-          <div style={{ height: "300px" }}>
+          <div style={{ height: "clamp(220px, 35vw, 300px)", width: "100%" }}>
             <Bar data={rankingData} options={chartOptions} />
           </div>
         </div>
 
         <div style={cardStyle}>
           <h3 style={titleStyle}>Score Distribution</h3>
-          <div style={{ height: "300px" }}>
+          <div style={{ height: "clamp(220px, 35vw, 300px)", width: "100%" }}>
             <Doughnut
               data={{
                 labels: distribution.map((d) => d.label),
@@ -223,7 +241,7 @@ export default function Analytics({ records = [] }) {
 
         <div style={cardStyle}>
           <h3 style={titleStyle}>Average Skill Match</h3>
-          <div style={{ height: "300px" }}>
+          <div style={{ height: "clamp(220px, 35vw, 300px)", width: "100%" }}>
             <Bar data={skillData} options={chartOptions} />
           </div>
         </div>
@@ -235,9 +253,14 @@ export default function Analytics({ records = [] }) {
             value={selected?.id || ""}
             onChange={(e) => setSelectedId(e.target.value)}
             style={{
-              padding: "9px",
+              padding: "10px",
               width: "100%",
+              maxWidth: "100%",
               marginBottom: "15px",
+              border: "1px solid #e5e7eb",
+              borderRadius: "6px",
+              fontSize: "13px",
+              background: "#fff",
             }}
           >
             {records.map((c) => (
@@ -247,8 +270,17 @@ export default function Analytics({ records = [] }) {
             ))}
           </select>
 
-          <div style={{ height: "270px" }}>
-            <Radar data={radarData} />
+          <div style={{ height: "clamp(220px, 35vw, 270px)", width: "100%" }}>
+            <Radar
+              data={radarData}
+              options={{
+                responsive: true,
+                maintainAspectRatio: false,
+                plugins: {
+                  legend: { display: false },
+                },
+              }}
+            />
           </div>
         </div>
       </div>
